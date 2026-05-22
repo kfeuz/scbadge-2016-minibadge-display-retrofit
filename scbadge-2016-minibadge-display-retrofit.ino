@@ -6,7 +6,7 @@
  * DEFINES
  *********************************************************/
 #define DISPLAY_SIZE 8 //num of characters in display
-#define BUFFER_SIZE 256 //max number of characters
+#define BUFFER_SIZE 512 //max number of characters
 #define ADDR_LIST_SIZE 127 //max number of i2c addresses
 #define MAX_EXTENDER_BOARDS 8
 
@@ -89,12 +89,14 @@ void scan_addresses(){
         Serial.print("0");
       Serial.print(address,HEX);
       Serial.println("  !");
+      /*
       if(address >=32 && address < 40){
         extenderBoards[num_boards++] = address;
       }
       else{
+      */
         addr_list[num_addresses++] = address;
-      }
+      //}
     }
     else if (error==4)
     {
@@ -108,6 +110,7 @@ void scan_addresses(){
   Serial.println(" extender boards found");
   Serial.print(num_addresses);
   Serial.println(" I2C minibadge addresses found");
+  /*
   for(int i=0; i<num_boards; i++){
     //Not sure what the purpose of sending theses bytes are
     //But the boards don't work without them
@@ -122,7 +125,9 @@ void scan_addresses(){
     Wire.write(0xFF); //0xFF for ON //0x00 for off
     Wire.endTransmission();
   }
+  */
 }
+
 void set_message_to_default(){
   message_size = DEFAULT_MESSAGE_SIZE;
   strncpy(message, DEFAULT_MESSAGE, message_size);
@@ -171,14 +176,22 @@ void get_message(){
       Serial.print(" Text: \"");
       
       uint8_t counter = 0;
-      Wire.requestFrom(addr, res);
+      Wire.requestFrom(addr, BUFFER_SIZE);
       while(Wire.available() && counter < BUFFER_SIZE){
         message[counter++] = (char)Wire.read();
+        Serial.print(message[counter-1]);
+      }
+      Wire.requestFrom(addr, BUFFER_SIZE);
+      while(Wire.available() && counter < BUFFER_SIZE){
+        message[counter++] = (char)Wire.read();
+        Serial.print(message[counter-1]);
       }
       message[res] = '\0';
       message_size = res;
-      Serial.print(message);
       Serial.println("\"\n\rEnding read.");
+      Serial.println(message);
+      Serial.println(message+18);
+      Serial.println(message+34);
     }
 
   }else{
